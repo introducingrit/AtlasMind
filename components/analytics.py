@@ -13,15 +13,15 @@ def render_budget_health(total, budget, travelers, days):
 
     if utilization > 100:
         status = "Over Budget"
-        color = "#FB7185"
+        color = "#E5A19A"
 
     elif utilization >= 90:
         status = "Tight Budget"
-        color = "#FBBF24"
+        color = "#D4B483"
 
     else:
         status = "Healthy Budget"
-        color = "#34D399"
+        color = "#83B29A"
 
     st.html(f"""
 <div class="budget-health">

@@ -1,3 +1,5 @@
+from components.luxe import style_chart
+from components.luxe import page_heading
 
 import streamlit as st
 import pandas as pd
@@ -49,12 +51,7 @@ def load_itinerary_budget():
 
 def render_budget_planner():
 
-    st.title("💎 Advanced Budget Intelligence")
-
-    st.caption(
-        "Analyze expenses, simulate scenarios and "
-        "optimize your travel budget."
-    )
+    page_heading('Budget Studio', 'Understand your estimated expenses, compare scenarios and plan with confidence.')
 
     itinerary = st.session_state.get("itinerary")
 
@@ -66,7 +63,7 @@ def render_budget_planner():
         )
 
         st.button(
-            "📥 Import AI Itinerary Expenses",
+            "Import AI Itinerary Expenses",
             on_click=load_itinerary_budget,
             use_container_width=True
         )
@@ -78,7 +75,7 @@ def render_budget_planner():
             "You can create a manual budget below."
         )
 
-    st.subheader("⚙️ Budget Configuration")
+    st.subheader("Budget Configuration")
 
     col1, col2, col3 = st.columns(3)
 
@@ -120,7 +117,7 @@ def render_budget_planner():
         key="bp_reserve"
     )
 
-    st.subheader("💰 Expense Allocation")
+    st.subheader("Expense Allocation")
 
     expenses = {}
 
@@ -154,9 +151,9 @@ def render_budget_planner():
 
     analytics_tab, simulation_tab, ai_tab = st.tabs(
         [
-            "📊 Expense Analytics",
-            "🎛️ What-if Simulator",
-            "🤖 AI Budget Advisor"
+            "Expense Analytics",
+            "What-if Simulator",
+            "AI Budget Advisor"
         ]
     )
 
@@ -187,7 +184,7 @@ def render_budget_planner():
 
 def render_budget_overview(analysis, budget):
 
-    st.subheader("📈 Financial Overview")
+    st.subheader("Financial Overview")
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -282,13 +279,13 @@ def render_expense_charts(expenses):
             hole=0.6,
             title="Expense Distribution",
             color_discrete_sequence=[
-                "#8b5cf6",
-                "#22d3ee",
-                "#60a5fa",
-                "#ec4899",
-                "#34d399",
-                "#f59e0b",
-                "#818cf8"
+                "#659B83",
+                "#D4B483",
+                "#B58C81",
+                "#A77B50",
+                "#9BAE9C",
+                "#58736A",
+                "#E1D5BD"
             ]
         )
 
@@ -298,7 +295,7 @@ def render_expense_charts(expenses):
         )
 
         st.plotly_chart(
-            fig,
+            style_chart(fig),
             use_container_width=True
         )
 
@@ -310,7 +307,7 @@ def render_expense_charts(expenses):
             y="Category",
             orientation="h",
             title="Category Comparison",
-            color_discrete_sequence=["#8b5cf6"]
+            color_discrete_sequence=["#659B83"]
         )
 
         fig.update_layout(
@@ -320,7 +317,7 @@ def render_expense_charts(expenses):
         )
 
         st.plotly_chart(
-            fig,
+            style_chart(fig),
             use_container_width=True
         )
 
@@ -339,7 +336,7 @@ def render_simulator(
     reserve
 ):
 
-    st.subheader("🎛️ Travel Expense Simulator")
+    st.subheader("Travel Expense Simulator")
 
     st.caption(
         "Adjust estimated costs without modifying "
@@ -409,8 +406,8 @@ def render_simulator(
         barmode="group",
         title="Original vs Simulated Expenses",
         color_discrete_sequence=[
-            "#60a5fa",
-            "#a78bfa"
+            "#B58C81",
+            "#D4B483"
         ]
     )
 
@@ -421,7 +418,7 @@ def render_simulator(
     )
 
     st.plotly_chart(
-        fig,
+        style_chart(fig),
         use_container_width=True
     )
 
@@ -434,7 +431,7 @@ def render_ai_advisor(
     travelers
 ):
 
-    st.subheader("🤖 AtlasMind Budget Advisor")
+    st.subheader("AtlasMind Budget Advisor")
 
     st.caption(
         "Get personalized cost-saving suggestions "
@@ -459,7 +456,7 @@ def render_ai_advisor(
     }
 
     if st.button(
-        "✨ Optimize My Budget",
+        "Optimize My Budget",
         use_container_width=True
     ):
 

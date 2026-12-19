@@ -1,3 +1,4 @@
+from components.luxe import photo_background, photo_credit
 
 from html import escape
 
@@ -9,15 +10,15 @@ from services.image_service import get_destination_image
 def get_match_color(score):
 
     if score >= 90:
-        return "#34D399"
+        return "#83B29A"
 
     if score >= 75:
-        return "#22D3EE"
+        return "#D4B483"
 
     if score >= 60:
-        return "#A78BFA"
+        return "#B8A18A"
 
-    return "#F59E0B"
+    return "#DBA46F"
 
 
 def render_destination_card(
@@ -41,27 +42,7 @@ def render_destination_card(
 
     match_color = get_match_color(score)
 
-    background = (
-        "linear-gradient(0deg, "
-        "rgba(8,11,24,0.98), "
-        "rgba(8,11,24,0.05))"
-    )
-
-    if image:
-
-        image_url = escape(
-            image["url"],
-            quote=True
-        )
-
-        background += f", url('{image_url}')"
-
-    else:
-
-        background += (
-            ", linear-gradient(145deg, "
-            "#312e81, #11162b)"
-        )
+    background = photo_background(image)
 
     with st.container(border=True):
 
@@ -84,14 +65,7 @@ def render_destination_card(
 </div>
 """)
 
-        if image and image["source"] == "Unsplash":
-
-            st.caption(
-                f"Photo by "
-                f"[{image['photographer']}]"
-                f"({image['photographer_url']}) "
-                f"on [Unsplash]({image['source_url']})"
-            )
+        photo_credit(image)
 
         st.html(f"""
 <div class="discovery-match">
@@ -136,6 +110,13 @@ def render_destination_card(
                 f"₹{destination.estimated_max_cost:,}"
             )
 
+        if destination.estimated_max_cost <= preferences["budget"]:
+            st.success("Estimated within budget")
+        elif destination.estimated_min_cost <= preferences["budget"]:
+            st.warning("May exceed budget")
+        else:
+            st.warning("Estimated above budget")
+
         col1, col2 = st.columns(2)
 
         with col1:
@@ -168,15 +149,15 @@ def render_destination_card(
         )
 
         with st.expander(
-            "🧠 Why AtlasMind recommends this"
+            "Why AtlasMind recommends this"
         ):
 
             for reason in destination.reasons_to_visit:
 
-                st.write(f"✦ {reason}")
+                st.write(f"{reason}")
 
         st.button(
-            f"🧭 Plan Trip to {destination.name}",
+            f"Plan Trip to {destination.name}",
             key=f"plan_destination_{card_id}",
             on_click=on_select,
             args=(destination, preferences),

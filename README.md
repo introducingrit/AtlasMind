@@ -16,7 +16,7 @@ AtlasMind is an AI-powered travel planning platform that combines personalized i
 - ✨ Natural-language itinerary modification
 - 🗂️ Journey management and version history
 - 📄 PDF travel guide export
-- 🌌 Premium Neon Galaxy interface
+- 🌌 Obsidian Luxe interface with an editorial travel dashboard and session-only itinerary calendar
 
 ## Technology Stack
 
@@ -65,6 +65,7 @@ Create a `.env` file using `.env.example`:
 ```dotenv
 GROQ_API_KEY=your_groq_api_key
 UNSPLASH_ACCESS_KEY=your_unsplash_access_key
+PUBLIC_DEMO=false
 ```
 
 Launch the application:
@@ -97,3 +98,7 @@ Groq, Streamlit, Unsplash, OpenStreetMap contributors, Open-Meteo and the open-s
 Ritaja
 
 Built as an AI-powered travel technology portfolio project.
+
+## Obsidian Luxe redesign
+
+The interface combines obsidian, champagne gold, emerald and warm ivory. It uses dynamic Unsplash imagery, shared visual components, responsive layout, and optional trip dates in a session-only dashboard calendar. The existing backend and public demonstration storage safeguards are retained.

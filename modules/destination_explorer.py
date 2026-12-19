@@ -12,15 +12,13 @@ def render_destination_explorer():
 <div class="discovery-hero">
 
     <div class="atlas-eyebrow">
-        ✦ ATLASMIND DISCOVERY ENGINE
+        Destination discovery
     </div>
 
     <h1>Find your next escape.</h1>
 
     <p>
-        Discover extraordinary destinations tailored
-        to your budget, interests and travel personality.
-        Your next adventure begins here.
+        Discover destinations tailored to your budget, interests and travel preferences.
     </p>
 
 </div>
@@ -30,7 +28,7 @@ def render_destination_explorer():
     with st.form("destination_discovery"):
 
         origin = st.text_input(
-            "📍 Departure city",
+            "Departure city",
             placeholder="e.g. Kolkata, India"
         )
 
@@ -38,7 +36,7 @@ def render_destination_explorer():
 
         with col1:
             budget = st.number_input(
-                "💰 Total budget (INR)",
+                "Total budget (INR)",
                 min_value=5000,
                 value=75000,
                 step=5000
@@ -46,7 +44,7 @@ def render_destination_explorer():
 
         with col2:
             days = st.number_input(
-                "📅 Trip duration",
+                "Trip duration",
                 min_value=1,
                 max_value=14,
                 value=5
@@ -54,7 +52,7 @@ def render_destination_explorer():
 
         with col3:
             travelers = st.number_input(
-                "👥 Travelers",
+                "Travelers",
                 min_value=1,
                 max_value=20,
                 value=1
@@ -64,7 +62,7 @@ def render_destination_explorer():
 
         with col1:
             travel_type = st.selectbox(
-                "✈️ Travel category",
+                "Travel category",
                 [
                     "International",
                     "Domestic",
@@ -74,12 +72,12 @@ def render_destination_explorer():
 
         with col2:
             month = st.selectbox(
-                "🗓️ Travel month",
+                "Travel month",
                 list(calendar.month_name)[1:]
             )
 
         interests = st.multiselect(
-            "✨ What inspires you?",
+            "What inspires you?",
             [
                 "Nature",
                 "Culture",
@@ -104,7 +102,7 @@ def render_destination_explorer():
         )
 
         submitted = st.form_submit_button(
-            "🔮 Discover My Destinations",
+            "Discover My Destinations",
             use_container_width=True
         )
 
@@ -180,7 +178,7 @@ def render_premium_results(results, preferences):
 
     st.divider()
 
-    st.subheader("✨ Your Personalized Destinations")
+    st.subheader("Your Personalized Destinations")
 
     st.write(results.summary)
 
@@ -298,117 +296,3 @@ def render_premium_results(results, preferences):
                     card_id=start + offset
                 )
 
-def render_destination_results(results, preferences):
-
-    st.divider()
-
-    st.header("✨ Your Personalized Matches")
-
-    st.write(results.summary)
-
-    st.caption(
-        "Match scores are AI-generated heuristics. "
-        "Costs and seasonal conditions are estimates, "
-        "not verified live information."
-    )
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric(
-        "Destinations Found",
-        len(results.destinations)
-    )
-
-    col2.metric(
-        "Highest Match",
-        f"{max(d.match_score for d in results.destinations)}%"
-    )
-
-    col3.metric(
-        "Your Budget",
-        f"₹{preferences['budget']:,}"
-    )
-
-    st.write("")
-
-    for index in range(0, len(results.destinations), 2):
-
-        columns = st.columns(2)
-
-        destinations = results.destinations[index:index + 2]
-
-        for offset, destination in enumerate(destinations):
-
-            with columns[offset]:
-
-                with st.container(border=True):
-
-                    if index + offset == 0:
-                        st.caption("🏆 TOP AI MATCH")
-
-                    st.subheader(
-                        f"📍 {destination.name}, "
-                        f"{destination.country}"
-                    )
-
-                    st.caption(destination.travel_category)
-
-                    st.write(destination.description)
-
-                    st.markdown(
-                        f"**🎯 Preference Match: "
-                        f"{destination.match_score}%**"
-                    )
-
-                    st.progress(
-                        destination.match_score / 100
-                    )
-
-                    st.metric(
-                        "Estimated Trip Cost",
-                        f"₹{destination.estimated_min_cost:,}"
-                        f" – ₹{destination.estimated_max_cost:,}"
-                    )
-
-                    if (
-                        destination.estimated_max_cost
-                        <= preferences["budget"]
-                    ):
-                        st.success("Estimated within budget")
-
-                    elif (
-                        destination.estimated_min_cost
-                        <= preferences["budget"]
-                    ):
-                        st.warning("May exceed budget")
-
-                    else:
-                        st.warning("Estimated above budget")
-
-                    st.markdown(
-                        f"**📅 Recommended duration:** "
-                        f"{destination.recommended_days} days"
-                    )
-
-                    st.markdown(
-                        f"**🌤️ Suggested season:** "
-                        f"{destination.best_time_to_visit}"
-                    )
-
-                    with st.expander("📸 Top attractions"):
-
-                        for highlight in destination.highlights:
-                            st.write(f"• {highlight}")
-
-                    with st.expander("💡 Why this destination?"):
-
-                        for reason in destination.reasons_to_visit:
-                            st.write(f"• {reason}")
-
-                    st.button(
-                        "🚀 Plan This Trip",
-                        key=f"plan_destination_{index + offset}",
-                        use_container_width=True,
-                        on_click=select_destination,
-                        args=(destination, preferences)
-                    )

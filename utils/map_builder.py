@@ -6,11 +6,11 @@ from folium.plugins import Fullscreen
 
 
 DAY_COLORS = [
-    "blue",
-    "purple",
-    "green",
+    "darkgreen",
     "orange",
-    "red",
+    "green",
+    "darkred",
+    "blue",
     "darkblue",
     "cadetblue"
 ]
@@ -40,7 +40,7 @@ def build_itinerary_map(
         ],
         tooltip="Selected Destination",
         icon=folium.Icon(
-            color="purple",
+            color="darkgreen",
             icon="globe"
         )
     ).add_to(travel_map)

@@ -1,3 +1,5 @@
+from components.luxe import style_chart
+from components.luxe import page_heading
 
 import streamlit as st
 import pandas as pd
@@ -16,15 +18,12 @@ from components.itinerary_timeline import (
 )
 def render_trip_planner():
 
-    st.title("🧭 AI Trip Planner")
-    st.caption(
-        "Design your perfect journey with artificial intelligence."
-    )
+    page_heading('Design your journey', 'Create a personalised itinerary around your destination, interests and budget.')
 
     with st.form("trip_preferences"):
 
         destination = st.text_input(
-            "🌍 Destination",
+            "Destination",
             value=st.session_state.get("destination", ""),
             placeholder="e.g. Kyoto, Japan"
         )
@@ -33,7 +32,7 @@ def render_trip_planner():
 
         with col1:
             days = st.number_input(
-                "📅 Duration (days)",
+                "Duration (days)",
                 min_value=1,
                 max_value=14,
                 value=min(
@@ -44,7 +43,7 @@ def render_trip_planner():
 
         with col2:
             budget = st.number_input(
-                "💰 Total budget (INR)",
+                "Total budget (INR)",
                 min_value=1000,
                 value=max(
                     1000,
@@ -55,14 +54,14 @@ def render_trip_planner():
 
         with col3:
             travelers = st.number_input(
-                "👥 Travelers",
+                "Travelers",
                 min_value=1,
                 max_value=20,
                 value=st.session_state.get("travelers", 1)
             )
 
         interests = st.multiselect(
-            "✨ Your interests",
+            "Your interests",
             [
                 "Culture",
                 "Nature",
@@ -87,7 +86,7 @@ def render_trip_planner():
         
 
         travel_style = st.selectbox(
-            "🎒 Travel style",
+            "Travel style",
             [
                 "Budget Friendly",
                 "Balanced",
@@ -101,7 +100,8 @@ def render_trip_planner():
         )
 
         submitted = st.form_submit_button(
-            "🚀 Generate AI Itinerary",
+            "Generate AI Itinerary",
+            type="primary",
             use_container_width=True
         )
 
@@ -125,6 +125,16 @@ def render_trip_planner():
                     )
 
                     st.session_state["itinerary"] = itinerary
+                    for calendar_key in ("luxe_trip_start", "luxe_start_input",
+                                         "luxe_calendar_day", "timeline_selected_day"):
+                        st.session_state.pop(calendar_key, None)
+                    for stale_key in ("geo_center", "geo_destination", "weather_context",
+                                      "budget_advice", "budget_advice_context"):
+                        st.session_state.pop(stale_key, None)
+                    for stale_key in list(st.session_state.keys()):
+                        if stale_key.startswith(("bp_", "simulation_")):
+                            st.session_state.pop(stale_key, None)
+
                     st.session_state["trip_budget"] = budget
                     st.session_state["trip_travelers"] = travelers
 
@@ -179,7 +189,7 @@ def render_trip_planner():
             with col1:
 
                 if st.button(
-                    "💾 Save as New Journey",
+                    "Save as New Journey",
                     use_container_width=True
                 ):
 
@@ -206,7 +216,7 @@ def render_trip_planner():
             with col2:
 
                 if st.button(
-                    "🔄 Update Saved Journey",
+                    "Update Saved Journey",
                     disabled=journey_id is None,
                     use_container_width=True
                 ):
@@ -247,7 +257,7 @@ def render_itinerary(itinerary, budget, travelers):
     remaining = budget - total
 
 
-    with st.expander("📥 Export Travel Guide"):
+    with st.expander("Export Travel Guide"):
 
         if st.button(
             "Prepare PDF Travel Guide",
@@ -263,7 +273,7 @@ def render_itinerary(itinerary, budget, travelers):
                 )
 
                 st.download_button(
-                    label="📄 Download Itinerary PDF",
+                    label="Download Itinerary PDF",
                     data=pdf_data,
                     file_name="AtlasMind_Travel_Guide.pdf",
                     mime="application/pdf",
@@ -315,10 +325,10 @@ def render_itinerary(itinerary, budget, travelers):
 
     itinerary_tab, budget_tab, food_tab, tips_tab = st.tabs(
         [
-            "📅 Itinerary",
-            "📊 Budget Analytics",
-            "🍜 Local Food",
-            "💡 Travel Tips"
+            "Itinerary",
+            "Budget Analytics",
+            "Local Food",
+            "Travel Tips"
         ]
     )
 
@@ -344,14 +354,14 @@ def render_itinerary(itinerary, budget, travelers):
 
     with food_tab:
 
-        st.subheader("🍜 Must-try local cuisine")
+        st.subheader("Must-try local cuisine")
 
         for food in itinerary.local_food:
             st.info(food)
 
     with tips_tab:
 
-        st.subheader("💡 Smart travel recommendations")
+        st.subheader("Smart travel recommendations")
 
         for tip in itinerary.travel_tips:
             st.write(f"• {tip}")
@@ -392,13 +402,13 @@ def render_budget_chart(itinerary):
             hole=0.55,
             title="Expense Distribution",
             color_discrete_sequence=[
-                "#22d3ee",
-                "#8b5cf6",
-                "#ec4899",
-                "#34d399",
-                "#60a5fa",
-                "#f59e0b",
-                "#818cf8"
+                "#D4B483",
+                "#659B83",
+                "#A77B50",
+                "#9BAE9C",
+                "#B58C81",
+                "#58736A",
+                "#E1D5BD"
             ]
         )
 
@@ -409,7 +419,7 @@ def render_budget_chart(itinerary):
         )
 
         st.plotly_chart(
-            fig,
+            style_chart(fig),
             use_container_width=True
         )
 
@@ -433,7 +443,7 @@ def render_budget_chart(itinerary):
             x="Day",
             y="Cost",
             title="Daily Estimated Expenses",
-            color_discrete_sequence=["#8b5cf6"]
+            color_discrete_sequence=["#659B83"]
         )
 
         fig.update_layout(
@@ -443,7 +453,7 @@ def render_budget_chart(itinerary):
         )
 
         st.plotly_chart(
-            fig,
+            style_chart(fig),
             use_container_width=True
         )
 

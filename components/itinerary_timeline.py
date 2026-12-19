@@ -1,3 +1,4 @@
+from components.luxe import photo_background, photo_credit
 
 from html import escape
 
@@ -6,26 +7,6 @@ import streamlit as st
 from services.image_service import get_destination_image
 
 
-CATEGORY_ICONS = {
-    "food": "🍜",
-    "transport": "🚆",
-    "sightseeing": "🏛️",
-    "shopping": "🛍️",
-    "other": "✨"
-}
-
-
-def render_photo_credit(image):
-
-    if image and image["source"] == "Unsplash":
-
-        st.caption(
-            f"Photo by "
-            f"[{image['photographer']}]"
-            f"({image['photographer_url']}) "
-            f"on [Unsplash]({image['source_url']})"
-        )
-
 
 def render_itinerary_hero(itinerary):
 
@@ -33,30 +14,14 @@ def render_itinerary_hero(itinerary):
         itinerary.destination
     )
 
-    background = (
-        "linear-gradient(90deg,"
-        "rgba(8,11,24,0.95),"
-        "rgba(8,11,24,0.25)),"
-        "linear-gradient(135deg,#312e81,#11162b)"
-    )
-
-    if image:
-
-        url = escape(image["url"], quote=True)
-
-        background = (
-            "linear-gradient(90deg,"
-            "rgba(8,11,24,0.95),"
-            "rgba(8,11,24,0.25)),"
-            f"url('{url}')"
-        )
+    background = photo_background(image, hero=True)
 
     st.html(f"""
 <div class="journey-hero"
      style="background-image:{background};">
 
     <div class="atlas-eyebrow">
-        ✦ YOUR PERSONALIZED JOURNEY
+        Your personalised journey
     </div>
 
     <h1>{escape(itinerary.destination)}</h1>
@@ -66,15 +31,12 @@ def render_itinerary_hero(itinerary):
 </div>
 """)
 
-    render_photo_credit(image)
+    photo_credit(image)
 
 
 def render_activity(activity, destination, show_photos):
 
-    icon = CATEGORY_ICONS.get(
-        activity.category,
-        "✨"
-    )
+    icon = activity.category.title()
 
     image = None
 
@@ -99,7 +61,7 @@ def render_activity(activity, destination, show_photos):
     <h3>{escape(activity.name)}</h3>
 
     <div class="timeline-location">
-        📍 {escape(activity.location)}
+        {escape(activity.location)}
     </div>
 
     <p>{escape(activity.description)}</p>
@@ -124,12 +86,12 @@ def render_activity(activity, destination, show_photos):
                 use_container_width=True
             )
 
-            render_photo_credit(image)
+            photo_credit(image)
 
 
 def render_timeline(itinerary):
 
-    st.subheader("🗺️ Your Journey Timeline")
+    st.subheader("Your Journey Timeline")
 
     selected_day = st.selectbox(
         "Explore your itinerary",

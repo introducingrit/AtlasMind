@@ -42,7 +42,7 @@ def generate_itinerary_pdf(
             name="AtlasTitle",
             fontSize=30,
             leading=36,
-            textColor=colors.HexColor("#6D28D9"),
+            textColor=colors.HexColor("#10382C"),
             spaceAfter=12
         )
     )
@@ -52,7 +52,7 @@ def generate_itinerary_pdf(
             name="AtlasHeading",
             fontSize=16,
             leading=20,
-            textColor=colors.HexColor("#4338CA"),
+            textColor=colors.HexColor("#234C3C"),
             spaceBefore=16,
             spaceAfter=10
         )
@@ -111,7 +111,7 @@ def generate_itinerary_pdf(
                 "BACKGROUND",
                 (0, 0),
                 (0, -1),
-                colors.HexColor("#EDE9FE")
+                colors.HexColor("#F0E6D5")
             ),
             (
                 "ROWBACKGROUNDS",
@@ -119,7 +119,7 @@ def generate_itinerary_pdf(
                 (1, -1),
                 [
                     colors.white,
-                    colors.HexColor("#F8FAFC")
+                    colors.HexColor("#FBF9F4")
                 ]
             ),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
@@ -175,7 +175,7 @@ def generate_itinerary_pdf(
                     "BACKGROUND",
                     (0, 0),
                     (-1, 0),
-                    colors.HexColor("#4338CA")
+                    colors.HexColor("#234C3C")
                 ),
                 ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                 ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
@@ -186,7 +186,7 @@ def generate_itinerary_pdf(
                     "ROWBACKGROUNDS",
                     (0, 1),
                     (-1, -1),
-                    [colors.white, colors.HexColor("#F1F5F9")]
+                    [colors.white, colors.HexColor("#F2F0E9")]
                 ),
                 ("GRID", (0, 0), (-1, -1), 0.3, colors.lightgrey)
             ])
@@ -256,7 +256,7 @@ def generate_itinerary_pdf(
         canvas.setFont("Helvetica", 9)
 
         canvas.setFillColor(
-            colors.HexColor("#64748B")
+            colors.HexColor("#635D53")
         )
 
         canvas.drawString(

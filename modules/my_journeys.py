@@ -1,3 +1,4 @@
+from components.luxe import page_heading
 
 import streamlit as st
 
@@ -22,6 +23,10 @@ def load_saved_journey(journey):
     )
 
     for key in [
+        "luxe_trip_start",
+        "luxe_start_input",
+        "luxe_calendar_day",
+        "timeline_selected_day",
         "previous_itinerary",
         "pending_itinerary",
         "revision_comparison",
@@ -66,11 +71,7 @@ def load_saved_journey(journey):
 
 def render_my_journeys():
 
-    st.title("🗂️ My Journeys")
-
-    st.caption(
-        "Your personal collection of extraordinary adventures."
-    )
+    page_heading('My Journeys', 'Your personal collection of extraordinary escapes.')
 
     journeys = get_all_journeys()
 
@@ -108,7 +109,7 @@ def render_my_journeys():
     st.divider()
 
     search = st.text_input(
-        "🔍 Search journeys",
+        "Search journeys",
         placeholder="Search by destination..."
     )
 
@@ -174,7 +175,7 @@ def render_my_journeys():
         return
 
     st.subheader(
-        f"✨ Your Travel Collection ({len(filtered)})"
+        f"Your Travel Collection ({len(filtered)})"
     )
 
     for journey in filtered:
@@ -193,7 +194,7 @@ def render_journey_card(journey):
         with col1:
 
             st.subheader(
-                f"🌍 {journey['destination']}"
+                f"{journey['destination']}"
             )
 
             st.caption(
@@ -243,7 +244,7 @@ def render_journey_card(journey):
         with col1:
 
             st.button(
-                "🚀 Open Journey",
+                "Open Journey",
                 key=f"open_{journey_id}",
                 on_click=load_saved_journey,
                 args=(journey,),
@@ -253,7 +254,7 @@ def render_journey_card(journey):
         with col2:
 
             if st.button(
-                "📄 Prepare PDF",
+                "Prepare PDF",
                 key=f"pdf_{journey_id}",
                 use_container_width=True
             ):
@@ -282,7 +283,7 @@ def render_journey_card(journey):
 
                     st.error("PDF generation failed.")
 
-        with st.expander("🕒 Version History"):
+        with st.expander("Version History"):
 
             versions = get_journey_versions(
                 journey_id
@@ -335,7 +336,7 @@ def render_journey_card(journey):
 
                 st.divider()
 
-        with st.expander("🗑️ Delete Journey"):
+        with st.expander("Delete Journey"):
 
             st.warning(
                 "Deleting this journey also removes "

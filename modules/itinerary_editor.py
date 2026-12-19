@@ -1,3 +1,4 @@
+from components.luxe import page_heading
 
 import streamlit as st
 
@@ -111,12 +112,7 @@ def undo_revision():
 
 def render_itinerary_editor():
 
-    st.title("✨ Intelligent Itinerary Editor")
-
-    st.caption(
-        "Transform your travel plans using "
-        "natural language instructions."
-    )
+    page_heading('Refine your itinerary', 'Review a proposed revision before applying changes to your active journey.')
 
     notice = st.session_state.pop(
         "editor_notice", None
@@ -145,7 +141,7 @@ def render_itinerary_editor():
 
     with st.container(border=True):
 
-        st.subheader("🌍 Active Itinerary")
+        st.subheader("Active Itinerary")
 
         col1, col2, col3 = st.columns(3)
 
@@ -172,7 +168,7 @@ def render_itinerary_editor():
             use_container_width=True
         )
 
-    st.subheader("💡 How should we improve your trip?")
+    st.subheader("How should we improve your trip?")
 
     examples = [
         "Make the itinerary more relaxing.",
@@ -204,7 +200,7 @@ def render_itinerary_editor():
     )
 
     if st.button(
-        "🔮 Generate Revised Itinerary",
+        "Generate Revised Itinerary",
         use_container_width=True
     ):
 
@@ -280,7 +276,7 @@ def render_revision_preview(budget):
 
     st.divider()
 
-    st.header("🔍 Review Proposed Changes")
+    st.header("Review Proposed Changes")
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -322,7 +318,7 @@ def render_revision_preview(budget):
             continue
 
         with st.expander(
-            f"📅 Day {change['day']} — Changes",
+            f"Day {change['day']} — Changes",
             expanded=True
         ):
 
@@ -360,7 +356,7 @@ def render_revision_preview(budget):
                 f"₹{change['revised_cost']:,}"
             )
 
-    st.subheader("📋 Complete Revised Itinerary")
+    st.subheader("Complete Revised Itinerary")
 
     for day in revised.days:
 
@@ -394,7 +390,7 @@ def render_revision_preview(budget):
     with col1:
 
         st.button(
-            "❌ Reject Changes",
+            "Reject Changes",
             on_click=reject_revision,
             use_container_width=True
         )
@@ -402,7 +398,7 @@ def render_revision_preview(budget):
     with col2:
 
         st.button(
-            "✅ Apply Changes",
+            "Apply Changes",
             on_click=apply_revision,
             use_container_width=True,
             type="primary"

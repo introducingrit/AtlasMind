@@ -1,3 +1,5 @@
+from components.luxe import style_chart
+from components.luxe import page_heading
 
 import streamlit as st
 import pandas as pd
@@ -19,12 +21,7 @@ from utils.weather_advisor import generate_weather_advice
 
 def render_travel_intelligence():
 
-    st.title("🛰️ Travel Intelligence")
-
-    st.caption(
-        "Explore interactive maps, geographical insights "
-        "and current weather conditions."
-    )
+    page_heading('Maps & Weather', 'Explore your destination, itinerary locations and the latest available forecast.')
 
     itinerary = st.session_state.get("itinerary")
 
@@ -35,13 +32,13 @@ def render_travel_intelligence():
     )
 
     destination = st.text_input(
-        "🌍 Explore destination",
+        "Explore destination",
         value=default_destination,
         placeholder="e.g. Kyoto, Japan"
     )
 
     if st.button(
-        "🔍 Analyze Destination",
+        "Analyze Destination",
         use_container_width=True
     ):
 
@@ -97,7 +94,7 @@ def render_travel_intelligence():
 
     st.divider()
 
-    st.header(f"📍 {selected_destination}")
+    st.header(f"{selected_destination}")
 
     col1, col2 = st.columns(2)
 
@@ -113,8 +110,8 @@ def render_travel_intelligence():
 
     map_tab, weather_tab = st.tabs(
         [
-            "🗺️ Interactive Maps",
-            "🌤️ Weather Intelligence"
+            "Interactive Maps",
+            "Weather Intelligence"
         ]
     )
 
@@ -137,7 +134,7 @@ def render_map_section(
     destination
 ):
 
-    st.subheader("🗺️ Explore Your Journey")
+    st.subheader("Explore Your Journey")
 
     if itinerary is not None and (
         itinerary.destination.casefold().strip()
@@ -158,7 +155,7 @@ def render_map_section(
         )
 
         if st.button(
-            "📍 Locate Itinerary Attractions"
+            "Locate Itinerary Attractions"
         ):
 
             locations = []
@@ -273,7 +270,7 @@ def render_map_section(
 
 def render_weather_section(center):
 
-    st.subheader("🌤️ Current Weather")
+    st.subheader("Current Weather")
 
     try:
 
@@ -326,7 +323,7 @@ def render_weather_section(center):
             f"({weather['timezone']})"
         )
 
-        st.subheader("📅 7-Day Weather Forecast")
+        st.subheader("7-Day Weather Forecast")
 
         daily = weather["daily"]
 
@@ -352,7 +349,7 @@ def render_weather_section(center):
                 mode="lines+markers",
                 name="Maximum °C",
                 line={
-                    "color": "#f472b6",
+                    "color": "#D4B483",
                     "width": 3
                 }
             )
@@ -365,7 +362,7 @@ def render_weather_section(center):
                 mode="lines+markers",
                 name="Minimum °C",
                 line={
-                    "color": "#22d3ee",
+                    "color": "#83B29A",
                     "width": 3
                 }
             )
@@ -380,7 +377,7 @@ def render_weather_section(center):
         )
 
         st.plotly_chart(
-            fig,
+            style_chart(fig),
             use_container_width=True
         )
 
@@ -390,7 +387,7 @@ def render_weather_section(center):
             use_container_width=True
         )
 
-        st.subheader("💡 Weather-Aware Travel Advice")
+        st.subheader("Weather-Aware Travel Advice")
 
         recommendations = generate_weather_advice(
             current

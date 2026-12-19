@@ -44,7 +44,7 @@ if not GROQ_API_KEY:
         "GROQ_API_KEY is not configured."
     )
 PUBLIC_DEMO = (
-    get_config_value("PUBLIC_DEMO", "false")
+    str(get_config_value("PUBLIC_DEMO", "false"))
     .strip()
     .lower()
     == "true"
