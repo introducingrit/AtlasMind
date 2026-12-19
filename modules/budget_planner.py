@@ -2,6 +2,8 @@ from components.luxe import style_chart
 from components.luxe import page_heading
 
 import streamlit as st
+from datetime import date, timedelta
+from utils.trip_dates import draft_dates, trip_duration
 import pandas as pd
 import plotly.express as px
 
@@ -18,6 +20,7 @@ DEFAULT_EXPENSES = {
     "Accommodation": 8000,
     "Food": 5000,
     "Transport": 4000,
+    "Round-trip fares": 0,
     "Sightseeing": 3000,
     "Shopping": 1000,
     "Other": 0,
@@ -38,7 +41,10 @@ def load_itinerary_budget():
         st.session_state.get("trip_budget", 30000)
     )
 
-    st.session_state["bp_days"] = itinerary.duration
+    start = itinerary.start_date or date.today()
+    end = itinerary.end_date or start + timedelta(days=itinerary.duration - 1)
+    st.session_state["bp_start_date"] = start
+    st.session_state["bp_end_date"] = end
 
     st.session_state["bp_travelers"] = (
         st.session_state.get("trip_travelers", 1)
@@ -77,7 +83,7 @@ def render_budget_planner():
 
     st.subheader("Budget Configuration")
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2 = st.columns(2)
 
     with col1:
 
@@ -91,16 +97,6 @@ def render_budget_planner():
 
     with col2:
 
-        days = st.number_input(
-            "Trip Duration",
-            min_value=1,
-            max_value=30,
-            value=5,
-            key="bp_days"
-        )
-
-    with col3:
-
         travelers = st.number_input(
             "Travelers",
             min_value=1,
@@ -108,6 +104,19 @@ def render_budget_planner():
             value=1,
             key="bp_travelers"
         )
+
+    default_start, default_end = draft_dates(default_days=5)
+    a, b = st.columns(2)
+    start_date = a.date_input("Departure date", value=st.session_state.get("bp_start_date", default_start),
+                               key="bp_start_date", format="DD/MM/YYYY")
+    end_date = b.date_input("Return date", value=st.session_state.get("bp_end_date", default_end),
+                             key="bp_end_date", format="DD/MM/YYYY")
+    try:
+        days = trip_duration(start_date, end_date, max_days=30)
+    except ValueError as exc:
+        st.warning(str(exc))
+        return
+    st.caption(f"Budget period: {days} day(s)")
 
     reserve = st.slider(
         "Emergency Reserve (%)",

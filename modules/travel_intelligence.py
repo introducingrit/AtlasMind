@@ -3,11 +3,12 @@ from components.luxe import page_heading
 
 import streamlit as st
 import pandas as pd
+from urllib.parse import quote
 import plotly.graph_objects as go
 
-from streamlit_folium import st_folium
+from utils.trip_dates import day_label
 
-from services.geocoding_service import geocode_location
+from services.geocoding_service import geocode_location, coordinate_result
 
 from services.weather_service import (
     get_weather,
@@ -37,64 +38,49 @@ def render_travel_intelligence():
         placeholder="e.g. Kyoto, Japan"
     )
 
-    if st.button(
-        "Analyze Destination",
-        use_container_width=True
-    ):
-
+    if st.button("Analyze Destination", use_container_width=True):
         if not destination.strip():
-
             st.warning("Enter a destination.")
-
         else:
+            for key in ("geo_center", "geo_destination", "geo_locations", "weather_context"):
+                st.session_state.pop(key, None)
+            with st.spinner("Locating your destination..."):
+                center = geocode_location(destination)
+            if center:
+                st.session_state["geo_center"] = center
+                st.session_state["geo_destination"] = destination.strip()
+            else:
+                st.warning("No matching location found or lookup services unavailable. Try a city and country, or enter coordinates below.")
+                st.link_button("Search in OpenStreetMap", "https://www.openstreetmap.org/search?query=" + quote(destination.strip()))
 
-            with st.spinner(
-                "Locating your destination..."
-            ):
-
-                try:
-
-                    center = geocode_location(
-                        destination
-                    )
-
-                    if center is None:
-
-                        st.warning(
-                            "Destination could not be located."
-                        )
-
-                    else:
-
-                        st.session_state["geo_center"] = center
-
-                        st.session_state["geo_destination"] = (
-                            destination
-                        )
-
-                        st.session_state.pop(
-                            "geo_locations", None
-                        )
-
-                except Exception:
-
-                    st.error(
-                        "Geocoding service unavailable. "
-                        "Please try again later."
-                    )
+    with st.expander("Enter map coordinates manually"):
+        st.caption("Use coordinates from a map if automatic search is unavailable.")
+        with st.form("manual_map_center"):
+            a, b = st.columns(2)
+            lat = a.number_input("Latitude", min_value=-90.0, max_value=90.0, value=None, format="%.5f")
+            lon = b.number_input("Longitude", min_value=-180.0, max_value=180.0, value=None, format="%.5f")
+            if st.form_submit_button("Show coordinates on map"):
+                if lat is None or lon is None:
+                    st.warning("Enter both latitude and longitude.")
+                else:
+                    label = destination.strip() or "Manual coordinates"
+                    st.session_state["geo_center"] = coordinate_result(lat, lon, label, "Manual coordinates")
+                    st.session_state["geo_destination"] = label
+                    st.session_state.pop("geo_locations", None)
+                    st.session_state.pop("weather_context", None)
 
     if "geo_center" not in st.session_state:
         return
 
     center = st.session_state["geo_center"]
-
-    selected_destination = (
-        st.session_state["geo_destination"]
-    )
+    selected_destination = st.session_state["geo_destination"]
 
     st.divider()
 
-    st.header(f"{selected_destination}")
+    st.header(center.get("label", selected_destination))
+    st.caption(f"Location source: {center.get('source', 'Cached coordinates')}")
+    if center.get("precision") == "country":
+        st.info("This is a representative country center. Search for a city for more useful local weather and sightseeing results.")
 
     col1, col2 = st.columns(2)
 
@@ -143,10 +129,8 @@ def render_map_section(
 
         selected_day = st.selectbox(
             "Choose itinerary day",
-            ["All Days"] + [
-                f"Day {day.day}"
-                for day in itinerary.days
-            ]
+            [0] + [day.day for day in itinerary.days],
+            format_func=lambda day: "All Days" if day == 0 else day_label(itinerary, day)
         )
 
         show_connections = st.checkbox(
@@ -167,11 +151,13 @@ def render_map_section(
                 (day.day, activity)
                 for day in itinerary.days
                 for activity in day.activities
-                if activity.category == "sightseeing"
+                if activity.category == "sightseeing" and (selected_day == 0 or day.day == selected_day)
             ]
 
-            # Limit external requests for this prototype.
-            activities = activities[:15]
+            # Limit public geocoder traffic; search more by selecting a different day.
+            if len(activities) > 5:
+                st.caption("Up to five attractions per lookup. Select individual days to locate more.")
+            activities = activities[:5]
 
             for index, (day, activity) in enumerate(
                 activities
@@ -184,7 +170,7 @@ def render_map_section(
 
                 try:
 
-                    coordinates = geocode_location(query)
+                    coordinates = geocode_location(query, attraction=True)
 
                     if coordinates:
 
@@ -211,7 +197,10 @@ def render_map_section(
 
             progress.empty()
 
-            st.session_state["geo_locations"] = locations
+            existing = st.session_state.get("geo_locations", [])
+            merged = {(item["day"], item["name"], item["time"]): item for item in existing}
+            merged.update({(item["day"], item["name"], item["time"]): item for item in locations})
+            st.session_state["geo_locations"] = list(merged.values())
 
             if unresolved:
 
@@ -224,11 +213,9 @@ def render_map_section(
             "geo_locations", []
         )
 
-        if selected_day != "All Days":
+        if selected_day != 0:
 
-            day_number = int(
-                selected_day.split()[-1]
-            )
+            day_number = selected_day
 
             locations = [
                 location
@@ -252,14 +239,14 @@ def render_map_section(
         show_connections
     )
 
-    st_folium(
-        travel_map,
-        height=550,
-        use_container_width=True,
-        returned_objects=[],
-        key="atlasmind_map"
-    )
-
+    if hasattr(st, "iframe"):
+        st.iframe(travel_map, height=550)
+    else:
+        # Compatible with Streamlit releases before st.iframe.
+        from streamlit.components.v1 import html as leaflet_html
+        leaflet_html(travel_map, height=550, scrolling=False)
+    st.link_button("Open in OpenStreetMap",
+        f"https://www.openstreetmap.org/?mlat={center['latitude']}&mlon={center['longitude']}#map={5 if center.get('precision') == 'country' else 12}/{center['latitude']}/{center['longitude']}")
     st.caption(
         "Map data © OpenStreetMap contributors. "
         "Coordinates are automatically resolved and "

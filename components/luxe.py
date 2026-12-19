@@ -7,6 +7,19 @@ PALETTE = ["#D4B483", "#659B83", "#A77B50", "#9BAE9C",
            "#B58C81", "#58736A", "#E1D5BD"]
 
 
+def valid_photo_url(image):
+    if not image:
+        return None
+    raw = str(image.get("url", ""))
+    try:
+        parsed = urlsplit(raw)
+        if parsed.scheme == "https" and parsed.hostname == "images.unsplash.com" and not any(ch in raw for ch in ('"', "'", "\\", "<", ">", "\n", "\r")):
+            return raw
+    except ValueError:
+        pass
+    return None
+
+
 def photo_background(image, *, hero=False):
     """Only accept HTTPS Unsplash image URLs in the inline background."""
     dark = (
@@ -15,16 +28,9 @@ def photo_background(image, *, hero=False):
         "linear-gradient(0deg,rgba(9,11,10,.98),rgba(9,11,10,.06) 80%)"
     )
     fallback = "radial-gradient(ellipse at 80% 20%,#305245,#131A16 60%,#121411)"
-    if image:
-        raw = str(image.get("url", ""))
-        try:
-            parsed = urlsplit(raw)
-            if (parsed.scheme == "https" and
-                parsed.hostname == "images.unsplash.com" and
-                not any(ch in raw for ch in ('"', "'", "\\", "<", ">", "\n", "\r"))):
-                return f"{dark},url('{escape(raw, quote=True)}'),{fallback}"
-        except ValueError:
-            pass
+    raw = valid_photo_url(image)
+    if raw:
+        return f"{dark},url('{escape(raw, quote=True)}'),{fallback}"
     return f"{dark},{fallback}"
 
 

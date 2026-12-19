@@ -1,3 +1,4 @@
+import json
 
 from groq import Groq
 from config.config import GROQ_API_KEY
@@ -51,7 +52,8 @@ def generate_itinerary(
     budget,
     travelers=1,
     interests=None,
-    travel_style="Balanced"
+    travel_style="Balanced",
+    origin="", start_date=None, end_date=None, transport_mode="AI Recommended"
 ):
     prompt = build_itinerary_prompt(
         destination=destination,
@@ -59,7 +61,8 @@ def generate_itinerary(
         budget=budget,
         travelers=travelers,
         interests=interests,
-        travel_style=travel_style
+        travel_style=travel_style,
+        origin=origin, start_date=start_date, end_date=end_date, transport_mode=transport_mode
     )
 
     try:
@@ -90,7 +93,16 @@ def generate_itinerary(
         if not content:
             raise ValueError("Empty AI response.")
 
-        itinerary = Itinerary.model_validate_json(content)
+        data = json.loads(content)
+        # Route and calendar dates are user inputs, not model predictions.
+        data.update(destination=destination, origin=origin,
+                    start_date=start_date, end_date=end_date,
+                    transport_mode=transport_mode)
+        if not origin:
+            data["transport_estimate"] = None
+        itinerary = Itinerary.model_validate(data)
+        if origin and itinerary.transport_estimate is None:
+            raise ValueError("AI did not provide a round-trip fare estimate.")
 
         if itinerary.duration != days:
             raise ValueError("Incorrect itinerary duration.")
@@ -113,7 +125,7 @@ def recommend_destinations(
     interests,
     travel_type,
     month,
-    origin
+    origin, start_date=None, end_date=None
 ):
 
     prompt = build_destination_prompt(
@@ -123,7 +135,7 @@ def recommend_destinations(
         interests=interests,
         travel_type=travel_type,
         month=month,
-        origin=origin
+        origin=origin, start_date=start_date, end_date=end_date
     )
 
     try:

@@ -1,6 +1,7 @@
 
 from pydantic import BaseModel, Field, model_validator
 from typing import Literal
+from datetime import date
 
 
 class Activity(BaseModel):
@@ -31,10 +32,27 @@ class DayPlan(BaseModel):
         )
 
 
+class TransportEstimate(BaseModel):
+    """Round-trip intercity fares for the whole travel party, in INR."""
+    mode: str = Field(min_length=1)
+    outbound_fare: int = Field(ge=0)
+    return_fare: int = Field(ge=0)
+    notes: str = Field(min_length=1)
+
+    @property
+    def total(self) -> int:
+        return self.outbound_fare + self.return_fare
+
+
 class Itinerary(BaseModel):
     destination: str
     duration: int = Field(ge=1, le=30)
     summary: str
+    origin: str = ""
+    start_date: date | None = None
+    end_date: date | None = None
+    transport_mode: str = "AI Recommended"
+    transport_estimate: TransportEstimate | None = None
     accommodation_cost: int = Field(ge=0)
     miscellaneous_cost: int = Field(ge=0)
     days: list[DayPlan]
@@ -43,15 +61,24 @@ class Itinerary(BaseModel):
     budget_exclusions: list[str]
 
     @property
+    def round_trip_fare(self) -> int:
+        return self.transport_estimate.total if self.transport_estimate else 0
+
+    @property
     def total_estimated_cost(self) -> int:
         return (
-            self.accommodation_cost
+            self.round_trip_fare
+            + self.accommodation_cost
             + self.miscellaneous_cost
             + sum(day.total_cost for day in self.days)
         )
 
     @model_validator(mode="after")
     def validate_days(self):
+        if (self.start_date is None) != (self.end_date is None):
+            raise ValueError("Both trip dates are required.")
+        if self.start_date and (self.end_date - self.start_date).days + 1 != self.duration:
+            raise ValueError("Trip dates must match the itinerary duration.")
         expected = list(range(1, self.duration + 1))
         actual = [day.day for day in self.days]
 

@@ -1,6 +1,6 @@
 
 import streamlit as st
-import calendar
+from utils.trip_dates import date_fields, trip_duration, remember_dates
 
 from services.groq_service import recommend_destinations
 from components.destination_card import render_destination_card
@@ -29,52 +29,16 @@ def render_destination_explorer():
 
         origin = st.text_input(
             "Departure city",
+            value=st.session_state.get("origin", ""),
             placeholder="e.g. Kolkata, India"
         )
 
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-            budget = st.number_input(
-                "Total budget (INR)",
-                min_value=5000,
-                value=75000,
-                step=5000
-            )
-
-        with col2:
-            days = st.number_input(
-                "Trip duration",
-                min_value=1,
-                max_value=14,
-                value=5
-            )
-
-        with col3:
-            travelers = st.number_input(
-                "Travelers",
-                min_value=1,
-                max_value=20,
-                value=1
-            )
-
+        start_date, end_date = date_fields("discovery_dates", default_days=5)
         col1, col2 = st.columns(2)
-
-        with col1:
-            travel_type = st.selectbox(
-                "Travel category",
-                [
-                    "International",
-                    "Domestic",
-                    "Both"
-                ]
-            )
-
-        with col2:
-            month = st.selectbox(
-                "Travel month",
-                list(calendar.month_name)[1:]
-            )
+        budget = col1.number_input("Total budget (INR)", min_value=5000,
+            value=75000, step=5000)
+        travelers = col2.number_input("Travelers", min_value=1, max_value=20, value=1)
+        travel_type = st.selectbox("Travel category", ["International", "Domestic", "Both"])
 
         interests = st.multiselect(
             "What inspires you?",
@@ -107,6 +71,12 @@ def render_destination_explorer():
         )
 
     if submitted:
+        try:
+            days = trip_duration(start_date, end_date)
+        except ValueError as exc:
+            days = None
+            st.warning(str(exc))
+        month = start_date.strftime("%B")
 
         if not origin.strip():
             st.warning("Please enter your departure city.")
@@ -114,7 +84,7 @@ def render_destination_explorer():
         elif not interests:
             st.warning("Please select at least one interest.")
 
-        else:
+        elif days is not None:
 
             with st.spinner(
                 "AtlasMind is exploring the world for you..."
@@ -128,17 +98,21 @@ def render_destination_explorer():
                         interests=interests,
                         travel_type=travel_type,
                         month=month,
-                        origin=origin.strip()
+                        origin=origin.strip(), start_date=start_date, end_date=end_date
                     )
 
                     st.session_state["destination_results"] = results
+                    st.session_state["origin"] = origin.strip()
+                    remember_dates(start_date, end_date)
 
                     st.session_state["discovery_preferences"] = {
                         "budget": budget,
                         "days": days,
                         "travelers": travelers,
                         "interests": interests,
-                        "origin": origin,
+                        "origin": origin.strip(),
+                        "start_date": start_date,
+                        "end_date": end_date,
                         "month": month
                     }
 
@@ -166,6 +140,9 @@ def select_destination(destination, preferences):
         f"{destination.name}, {destination.country}"
     )
 
+    st.session_state["origin"] = preferences["origin"]
+    if preferences.get("start_date"):
+        remember_dates(preferences["start_date"], preferences["end_date"])
     st.session_state["days"] = preferences["days"]
     st.session_state["budget"] = preferences["budget"]
     st.session_state["travelers"] = preferences["travelers"]

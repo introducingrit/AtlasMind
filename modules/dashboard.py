@@ -4,6 +4,7 @@ from html import escape
 from services.image_service import get_destination_image
 from components.luxe import photo_background, photo_credit
 from components.journey_calendar import render_journey_calendar
+from utils.trip_dates import draft_dates, remember_dates, trip_duration, date_range_label
 
 
 def navigate_to(page):
@@ -12,13 +13,27 @@ def navigate_to(page):
 
 def start_planning():
     destination = st.session_state.get("dashboard_destination", "").strip()
+    origin = st.session_state.get("dashboard_origin", "").strip()
     if not destination:
         st.session_state["dashboard_error"] = "Please enter a destination."
         return
+    if not origin:
+        st.session_state["dashboard_error"] = "Please enter your departure city."
+        return
+    start, end = draft_dates()
+    start = st.session_state.get("dashboard_dates_start", start)
+    end = st.session_state.get("dashboard_dates_end", end)
+    try:
+        days = trip_duration(start, end)
+    except ValueError as exc:
+        st.session_state["dashboard_error"] = str(exc)
+        return
+    remember_dates(start, end)
     st.session_state.pop("dashboard_error", None)
     st.session_state.update({
         "destination": destination,
-        "days": st.session_state["dashboard_days"],
+        "origin": origin,
+        "days": days,
         "budget": st.session_state["dashboard_budget"],
     })
     navigate_to("🧭 AI Trip Planner")
@@ -43,12 +58,15 @@ def render_hero():
 def render_quick_planner():
     with st.container(border=True):
         st.subheader("Design your escape")
-        st.text_input("Destination", placeholder="Where would you like to go?",
-                      key="dashboard_destination")
-        a, b = st.columns([1, 1.25])
-        a.number_input("Days", min_value=1, max_value=14, value=3, key="dashboard_days")
-        b.number_input("Budget (INR)", min_value=1000, value=30000, step=1000,
-                       key="dashboard_budget")
+        a, b = st.columns(2)
+        a.text_input("Departure city / airport", value=st.session_state.get("origin", ""),
+                     placeholder="e.g. Kolkata, India", key="dashboard_origin")
+        b.text_input("Destination", value=st.session_state.get("destination", ""),
+                     placeholder="Where would you like to go?", key="dashboard_destination")
+        st.number_input("Budget (INR)", min_value=1000,
+                        value=max(1000, st.session_state.get("budget", 30000)), step=1000,
+                        key="dashboard_budget")
+        st.caption("Select your departure and return dates in the Your schedule calendar.")
         st.button("Plan my journey →", on_click=start_planning, type="primary",
                   use_container_width=True)
         if st.session_state.get("dashboard_error"):
@@ -103,6 +121,10 @@ def render_active_trip(itinerary):
         if itinerary:
             st.html(f'<div class="active-trip"><h3>{escape(itinerary.destination)}</h3>'
                     f'<p>{itinerary.duration} days · {st.session_state.get("trip_travelers", 1)} traveler(s)</p></div>')
+            if itinerary.origin:
+                st.caption(f"From {itinerary.origin}")
+            if itinerary.start_date:
+                st.caption(date_range_label(itinerary.start_date, itinerary.end_date))
             total = itinerary.total_estimated_cost
             budget = st.session_state.get("trip_budget", 30000)
             st.metric("Estimated expenses", f"₹{total:,}")

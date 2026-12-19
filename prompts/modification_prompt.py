@@ -32,7 +32,9 @@ INR {budget}
 REQUIREMENTS:
 
 - Preserve the original destination.
-- Preserve the original trip duration.
+- Preserve the original trip duration, start and end dates, departure city,
+  selected transport mode and round-trip fare estimate exactly.
+- Never add the same intercity fare to daily activity costs.
 - Modify only the relevant activities.
 - Preserve unaffected days wherever possible.
 - Maintain realistic activity schedules.

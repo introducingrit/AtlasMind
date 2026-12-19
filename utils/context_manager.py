@@ -15,6 +15,10 @@ def get_travel_context():
         )
 
     context["preferences"] = {
+        "origin": itinerary.origin if itinerary else st.session_state.get("origin", ""),
+        "start_date": str(itinerary.start_date) if itinerary and itinerary.start_date else None,
+        "end_date": str(itinerary.end_date) if itinerary and itinerary.end_date else None,
+        "transport_mode": itinerary.transport_mode if itinerary else st.session_state.get("transport_mode", "AI Recommended"),
         "destination": st.session_state.get(
             "destination", ""
         ),
@@ -38,6 +42,7 @@ def get_travel_context():
         "Accommodation",
         "Food",
         "Transport",
+        "Round-trip fares",
         "Sightseeing",
         "Shopping",
         "Other",

@@ -1,5 +1,7 @@
 from components.luxe import style_chart
 from components.luxe import page_heading
+from utils.trip_dates import date_fields, trip_duration, remember_dates, date_range_label, TRANSPORT_MODES
+from utils.budget_calculator import extract_itinerary_expenses
 
 import streamlit as st
 import pandas as pd
@@ -22,43 +24,28 @@ def render_trip_planner():
 
     with st.form("trip_preferences"):
 
-        destination = st.text_input(
+        col1, col2 = st.columns(2)
+        origin = col1.text_input(
+            "Departure city / airport",
+            value=st.session_state.get("origin", ""),
+            placeholder="e.g. Kolkata, India (CCU)",
+            help="Enter where your journey actually begins. No GPS permission is required."
+        )
+        destination = col2.text_input(
             "Destination",
             value=st.session_state.get("destination", ""),
             placeholder="e.g. Kyoto, Japan"
         )
-
+        start_date, end_date = date_fields("planner_dates")
         col1, col2, col3 = st.columns(3)
-
-        with col1:
-            days = st.number_input(
-                "Duration (days)",
-                min_value=1,
-                max_value=14,
-                value=min(
-                    14,
-                    max(1, st.session_state.get("days", 3))
-                )
-            )
-
-        with col2:
-            budget = st.number_input(
-                "Total budget (INR)",
-                min_value=1000,
-                value=max(
-                    1000,
-                    st.session_state.get("budget", 30000)
-                ),
-                step=1000
-            )
-
-        with col3:
-            travelers = st.number_input(
-                "Travelers",
-                min_value=1,
-                max_value=20,
-                value=st.session_state.get("travelers", 1)
-            )
+        budget = col1.number_input("Total budget (INR)", min_value=1000,
+            value=max(1000, st.session_state.get("budget", 30000)), step=1000)
+        travelers = col2.number_input("Travelers", min_value=1, max_value=20,
+            value=st.session_state.get("travelers", 1))
+        transport_mode = col3.selectbox("Intercity transport", TRANSPORT_MODES,
+            index=TRANSPORT_MODES.index(st.session_state.get("transport_mode", "AI Recommended"))
+            if st.session_state.get("transport_mode") in TRANSPORT_MODES else 0)
+        st.caption("Budget includes estimated outgoing and return fares for all travelers.")
 
         interests = st.multiselect(
             "Your interests",
@@ -106,11 +93,18 @@ def render_trip_planner():
         )
 
     if submitted:
+        try:
+            days = trip_duration(start_date, end_date)
+        except ValueError as exc:
+            days = None
+            st.warning(str(exc))
 
-        if not destination.strip():
+        if not origin.strip():
+            st.warning("Please enter your departure city or airport.")
+        elif not destination.strip():
             st.warning("Please enter a destination.")
 
-        else:
+        elif days is not None:
             with st.spinner(
                 "AtlasMind is designing your personalized journey..."
             ):
@@ -121,10 +115,16 @@ def render_trip_planner():
                         budget=budget,
                         travelers=travelers,
                         interests=interests,
-                        travel_style=travel_style
+                        travel_style=travel_style,
+                        origin=origin.strip(),
+                        start_date=start_date, end_date=end_date,
+                        transport_mode=transport_mode
                     )
 
                     st.session_state["itinerary"] = itinerary
+                    remember_dates(start_date, end_date)
+                    st.session_state["origin"] = origin.strip()
+                    st.session_state["transport_mode"] = transport_mode
                     for calendar_key in ("luxe_trip_start", "luxe_start_input",
                                          "luxe_calendar_day", "timeline_selected_day"):
                         st.session_state.pop(calendar_key, None)
@@ -251,7 +251,24 @@ def render_itinerary(itinerary, budget, travelers):
     st.divider()
 
     render_itinerary_hero(itinerary)
+    if itinerary.origin:
+        st.write(f"**{itinerary.origin} → {itinerary.destination} → {itinerary.origin}**")
+    if itinerary.start_date:
+        st.caption(date_range_label(itinerary.start_date, itinerary.end_date))
     st.write(itinerary.summary)
+    if itinerary.transport_estimate:
+        fare = itinerary.transport_estimate
+        with st.container(border=True):
+            st.subheader("Estimated round-trip fares")
+            st.caption(f"{fare.mode} · All {travelers} traveler(s) · AI estimate, not a live quote")
+            a, b, c = st.columns(3)
+            a.metric("Outbound", f"₹{fare.outbound_fare:,}")
+            b.metric("Return", f"₹{fare.return_fare:,}")
+            c.metric("Round trip", f"₹{fare.total:,}")
+            st.write(fare.notes)
+    elif not itinerary.origin:
+        st.info("This older itinerary has no departure city or separate fare estimate. Regenerate it to include round-trip fares.")
+
 
     total = itinerary.total_estimated_cost
     remaining = budget - total
@@ -369,20 +386,7 @@ def render_itinerary(itinerary, budget, travelers):
 
 def render_budget_chart(itinerary):
 
-    expenses = {
-        "Accommodation": itinerary.accommodation_cost,
-        "Miscellaneous": itinerary.miscellaneous_cost
-    }
-
-    for day in itinerary.days:
-        for activity in day.activities:
-
-            category = activity.category.title()
-
-            expenses[category] = (
-                expenses.get(category, 0)
-                + activity.estimated_cost
-            )
+    expenses = extract_itinerary_expenses(itinerary)
 
     df = pd.DataFrame(
         {

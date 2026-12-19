@@ -1,8 +1,9 @@
-"""An optional session-only calendar for the active itinerary."""
+"""Dashboard trip-date selection and active itinerary schedule."""
 from calendar import Calendar
 from datetime import date, timedelta
 from html import escape
 import streamlit as st
+from utils.trip_dates import date_fields, remember_dates, trip_duration, day_label, date_range_label
 
 
 def scheduled_days(start, duration):
@@ -32,26 +33,33 @@ def calendar_markup(month, travel_days):
 
 def render_journey_calendar(itinerary):
     st.subheader("Your schedule")
-    if itinerary is None:
-        st.html(calendar_markup(date.today(), []))
-        st.caption("Create a trip to add dates to your schedule.")
-        return
-    # Use a non-widget key to preserve the chosen date across pages.
-    start = st.session_state.get("luxe_trip_start")
-    if "luxe_start_input" not in st.session_state:
-        st.session_state["luxe_start_input"] = start
-    start = st.date_input("Trip start date", key="luxe_start_input", value=None)
-    st.session_state["luxe_trip_start"] = start
-    dates = scheduled_days(start, itinerary.duration)
-    st.html(calendar_markup(start or date.today(), dates))
-    if start:
-        st.caption(f"{dates[0]:%d %b %Y} – {dates[-1]:%d %b %Y} · session only")
-        day_labels = [f"Day {i + 1} · {day:%d %b}" for i, day in enumerate(dates)]
+    st.caption("Choose dates for your next journey.")
+    start, end = date_fields("dashboard_dates", stacked=True)
+    try:
+        duration = trip_duration(start, end)
+    except ValueError as exc:
+        st.warning(str(exc))
+        duration = 0
     else:
-        st.caption("Choose a start date to see your itinerary on the calendar.")
-        day_labels = [f"Day {i+1}" for i in range(itinerary.duration)]
+        remember_dates(start, end)
+        st.caption(f"{date_range_label(start, end)} · {duration} day(s)")
+    dates = scheduled_days(start, duration)
+    months = list(dict.fromkeys(day.replace(day=1) for day in dates))
+    if not months:
+        months = [date.today().replace(day=1)]
+    for month in months:
+        st.html(calendar_markup(month, dates))
+    if itinerary is None:
+        return
+    st.divider()
+    st.subheader("Active itinerary")
+    if itinerary.start_date:
+        st.caption(date_range_label(itinerary.start_date, itinerary.end_date))
+    else:
+        st.caption("This saved itinerary has no travel dates.")
     selected = st.selectbox("View schedule", range(itinerary.duration),
-                            format_func=lambda i: day_labels[i], key="luxe_calendar_day")
+                            format_func=lambda i: day_label(itinerary, i + 1),
+                            key="luxe_calendar_day")
     plan = itinerary.days[selected]
     st.html(f'<div class="schedule-title">{escape(plan.title)}</div>')
     st.html(''.join(

@@ -1,3 +1,4 @@
+from datetime import timedelta
 
 from io import BytesIO
 from xml.sax.saxutils import escape
@@ -100,6 +101,17 @@ def generate_itinerary_pdf(
         ["Remaining budget", f"INR {budget - total:,}"]
     ]
 
+    if itinerary.origin:
+        summary.insert(0, ["Departure city", paragraph(itinerary.origin)])
+    if itinerary.start_date:
+        summary.insert(1, ["Travel dates", f"{itinerary.start_date:%d %b %Y} - {itinerary.end_date:%d %b %Y}"])
+    if itinerary.transport_estimate:
+        fare = itinerary.transport_estimate
+        summary.extend([
+            ["Outbound fare (all travelers)", f"INR {fare.outbound_fare:,}"],
+            ["Return fare (all travelers)", f"INR {fare.return_fare:,}"],
+            ["Round-trip fare (included)", f"INR {fare.total:,}"],
+        ])
     summary_table = Table(
         summary,
         colWidths=[210, 240]
@@ -130,6 +142,9 @@ def generate_itinerary_pdf(
     )
 
     story.append(summary_table)
+    if itinerary.transport_estimate:
+        story.append(paragraph(f"Estimated transport mode: {fare.mode}. {fare.notes}"))
+        story.append(paragraph("Fares are AI estimates, not live ticket quotations."))
 
     story.append(
         paragraph("Daily Itinerary", "AtlasHeading")
@@ -139,7 +154,10 @@ def generate_itinerary_pdf(
 
         story.append(
             paragraph(
-                f"Day {day.day} - {day.title}",
+                f"Day {day.day}" + (
+                    f" ({itinerary.start_date + timedelta(days=day.day - 1):%d %b %Y})"
+                    if itinerary.start_date else ""
+                ) + f" - {day.title}",
                 "Heading2"
             )
         )

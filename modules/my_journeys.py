@@ -3,6 +3,7 @@ from components.luxe import page_heading
 import streamlit as st
 
 from modules.schemas import Itinerary
+from utils.trip_dates import remember_dates, date_range_label
 
 from database.db_manager import (
     get_all_journeys,
@@ -59,6 +60,9 @@ def load_saved_journey(journey):
     st.session_state["active_journey_id"] = journey["id"]
 
     st.session_state["destination"] = itinerary.destination
+    st.session_state["origin"] = itinerary.origin
+    st.session_state["transport_mode"] = itinerary.transport_mode
+    remember_dates(itinerary.start_date, itinerary.end_date)
 
     st.session_state["days"] = itinerary.duration
 
@@ -209,6 +213,15 @@ def render_journey_card(journey):
                 on_click=toggle_favorite,
                 args=(journey_id,)
             )
+
+        try:
+            itinerary = Itinerary.model_validate_json(journey["itinerary_json"])
+            if itinerary.origin:
+                st.caption(f"From {itinerary.origin}")
+            if itinerary.start_date:
+                st.caption(date_range_label(itinerary.start_date, itinerary.end_date))
+        except ValueError:
+            pass
 
         col1, col2, col3 = st.columns(3)
 

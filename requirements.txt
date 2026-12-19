@@ -4,8 +4,6 @@ python-dotenv
 pydantic>=2
 pandas
 plotly
-folium
-streamlit-folium
 requests
 sqlalchemy
 reportlab

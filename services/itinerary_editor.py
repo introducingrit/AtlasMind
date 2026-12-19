@@ -11,17 +11,7 @@ from prompts.modification_prompt import (
 
 def calculate_itinerary_total(itinerary):
 
-    activity_total = sum(
-        activity.estimated_cost
-        for day in itinerary.days
-        for activity in day.activities
-    )
-
-    return (
-        activity_total
-        + itinerary.accommodation_cost
-        + itinerary.miscellaneous_cost
-    )
+    return itinerary.total_estimated_cost
 
 
 def validate_revision(original, revised):
@@ -34,6 +24,10 @@ def validate_revision(original, revised):
         raise ValueError(
             "The destination cannot be changed."
         )
+
+    for field in ("origin", "start_date", "end_date", "transport_mode", "transport_estimate"):
+        if getattr(original, field) != getattr(revised, field):
+            raise ValueError("Departure city, trip dates and intercity fares must remain unchanged. Regenerate the trip to change them.")
 
     if original.duration != revised.duration:
 
@@ -138,9 +132,12 @@ def modify_itinerary(
             "The AI returned an empty response."
         )
 
-    revised = type(itinerary).model_validate_json(
-        content
-    )
+    import json
+    data = json.loads(content)
+    original = itinerary.model_dump(mode="json")
+    for field in ("origin", "start_date", "end_date", "transport_mode", "transport_estimate"):
+        data[field] = original[field]
+    revised = type(itinerary).model_validate(data)
 
     revised = validate_revision(
         itinerary,

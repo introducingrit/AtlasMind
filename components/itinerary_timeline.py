@@ -1,4 +1,5 @@
-from components.luxe import photo_background, photo_credit
+from components.luxe import photo_background, photo_credit, valid_photo_url
+from utils.trip_dates import day_label, date_range_label
 
 from html import escape
 
@@ -26,7 +27,7 @@ def render_itinerary_hero(itinerary):
 
     <h1>{escape(itinerary.destination)}</h1>
 
-    <p>{itinerary.duration} days of exploration</p>
+    <p>{itinerary.duration} days of exploration{(" · " + escape(date_range_label(itinerary.start_date, itinerary.end_date))) if itinerary.start_date else ""}</p>
 
 </div>
 """)
@@ -46,12 +47,16 @@ def render_activity(activity, destination, show_photos):
     ):
 
         image = get_destination_image(
-            f"{activity.location}, {destination}"
+            f"{activity.name}, {activity.location}, {destination}"
         )
 
     with st.container(border=True):
-
-        st.html(f"""
+        photo_url = valid_photo_url(image)
+        if photo_url:
+            details, photo = st.columns([4, 1.35], gap="medium")
+        else:
+            details = st.container()
+        details.html(f"""
 <div class="timeline-activity">
 
     <div class="timeline-time">
@@ -79,14 +84,10 @@ def render_activity(activity, destination, show_photos):
 </div>
 """)
 
-        if image:
-
-            st.image(
-                image["url"],
-                use_container_width=True
-            )
-
-            photo_credit(image)
+        if photo_url:
+            with photo:
+                st.image(photo_url, width=220)
+                photo_credit(image)
 
 
 def render_timeline(itinerary):
@@ -96,7 +97,7 @@ def render_timeline(itinerary):
     selected_day = st.selectbox(
         "Explore your itinerary",
         options=list(range(1, itinerary.duration + 1)),
-        format_func=lambda day: f"Day {day}",
+        format_func=lambda day: day_label(itinerary, day),
         key="timeline_selected_day"
     )
 
@@ -120,7 +121,7 @@ def render_timeline(itinerary):
 <div class="timeline-day">
 
     <div class="atlas-eyebrow">
-        DAY {day.day:02d}
+        {escape(day_label(itinerary, day.day).upper())}
     </div>
 
     <h2>{escape(day.title)}</h2>

@@ -5,6 +5,7 @@ def extract_itinerary_expenses(itinerary):
         "Accommodation": itinerary.accommodation_cost,
         "Food": 0,
         "Transport": 0,
+        "Round-trip fares": itinerary.round_trip_fare,
         "Sightseeing": 0,
         "Shopping": 0,
         "Other": 0,

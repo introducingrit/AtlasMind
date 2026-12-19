@@ -16,7 +16,7 @@ AtlasMind is an AI-powered travel planning platform that combines personalized i
 - ✨ Natural-language itinerary modification
 - 🗂️ Journey management and version history
 - 📄 PDF travel guide export
-- 🌌 Obsidian Luxe interface with an editorial travel dashboard and session-only itinerary calendar
+- 🌌 Obsidian Luxe interface with an editorial travel dashboard and date-aware itinerary calendar
 
 ## Technology Stack
 
@@ -28,7 +28,7 @@ AtlasMind is an AI-powered travel planning platform that combines personalized i
 | Validation | Pydantic |
 | Database | SQLite |
 | Analytics | Pandas, Plotly |
-| Maps | Folium, OpenStreetMap |
+| Maps | Leaflet, OpenStreetMap, Open-Meteo/GeoNames, Nominatim |
 | Weather | Open-Meteo |
 | Photography | Unsplash API |
 | PDF Export | ReportLab |
@@ -102,3 +102,6 @@ Built as an AI-powered travel technology portfolio project.
 ## Obsidian Luxe redesign
 
 The interface combines obsidian, champagne gold, emerald and warm ivory. It uses dynamic Unsplash imagery, shared visual components, responsive layout, and optional trip dates in a session-only dashboard calendar. The existing backend and public demonstration storage safeguards are retained.
+
+## Journey Upgrade
+See [JOURNEY_UPGRADE.md](JOURNEY_UPGRADE.md) for the dated trip workflow, departure and round-trip fare estimates, direct Leaflet map, and deployment instructions.

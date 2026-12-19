@@ -11,11 +11,13 @@ def build_destination_prompt(
     interests,
     travel_type,
     month,
-    origin
+    origin, start_date=None, end_date=None
 ):
 
     preferences = {
         "origin": origin,
+        "start_date": str(start_date) if start_date else None,
+        "end_date": str(end_date) if end_date else None,
         "total_budget_inr": budget,
         "duration_days": days,
         "travelers": travelers,
@@ -39,7 +41,7 @@ REQUIREMENTS:
 
 - Match destinations to the user's interests.
 - Respect domestic or international preferences.
-- Consider the requested travel month.
+- Consider the requested date range, season and travel month.
 - Consider the trip duration.
 - Include popular destinations and hidden gems.
 - Estimate total trip costs in INR for all travelers.
