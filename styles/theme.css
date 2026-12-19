@@ -1,0 +1,1012 @@
+
+/* ==========================================
+   ATLASMIND - NEON GALAXY DESIGN SYSTEM
+   ========================================== */
+
+:root {
+    --background: #080B18;
+    --surface: #11162B;
+    --surface-light: #1A2038;
+    --cyan: #22D3EE;
+    --purple: #8B5CF6;
+    --pink: #EC4899;
+    --green: #34D399;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --border: rgba(148, 163, 184, 0.16);
+}
+
+/* Global background */
+
+.stApp {
+    background:
+        radial-gradient(
+            ellipse at 10% 10%,
+            rgba(139, 92, 246, 0.13),
+            transparent 40%
+        ),
+        radial-gradient(
+            ellipse at 90% 30%,
+            rgba(34, 211, 238, 0.08),
+            transparent 35%
+        ),
+        radial-gradient(
+            ellipse at 70% 90%,
+            rgba(236, 72, 153, 0.07),
+            transparent 40%
+        ),
+        #080B18;
+
+    color: var(--text-primary);
+}
+
+/* Main content */
+
+.block-container {
+    max-width: 1500px;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+}
+
+/* Typography */
+
+h1, h2, h3, h4 {
+    letter-spacing: -0.025em;
+}
+
+h1 {
+    font-weight: 800 !important;
+}
+
+h2, h3 {
+    font-weight: 650 !important;
+}
+
+/* Sidebar */
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(
+        180deg,
+        #11162B,
+        #0A0E20
+    );
+
+    border-right: 1px solid var(--border);
+}
+
+[data-testid="stSidebar"] h2 {
+    color: #C4B5FD;
+    font-weight: 800;
+}
+
+[data-testid="stSidebar"] label {
+    border-radius: 10px;
+}
+
+/* Navigation */
+
+[data-testid="stSidebar"] [role="radiogroup"] {
+    gap: 6px;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    padding: 10px 12px;
+    transition: background 0.2s ease;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+    background: rgba(139, 92, 246, 0.12);
+}
+
+[data-testid="stSidebar"] [role="radiogroup"]
+label:has(input:checked) {
+    background: rgba(139, 92, 246, 0.18);
+    box-shadow: inset 3px 0 0 #8B5CF6;
+}
+
+/* Buttons */
+
+.stButton > button,
+.stDownloadButton > button,
+[data-testid="stFormSubmitButton"] button {
+    background: linear-gradient(
+        110deg,
+        #6D28D9,
+        #7C3AED,
+        #2563EB
+    );
+
+    color: #FFFFFF;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: 12px;
+    min-height: 44px;
+    font-weight: 600;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.stButton > button:not(:disabled):hover,
+.stDownloadButton > button:not(:disabled):hover,
+[data-testid="stFormSubmitButton"]
+button:not(:disabled):hover {
+    color: white;
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 6px 25px rgba(139, 92, 246, 0.3);
+
+    border-color: #A78BFA;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Glassmorphism containers */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(17, 22, 43, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+}
+
+/* Metric cards */
+
+[data-testid="stMetric"] {
+    background: linear-gradient(
+        145deg,
+        rgba(26, 32, 56, 0.95),
+        rgba(17, 22, 43, 0.85)
+    );
+
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    min-height: 110px;
+
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+[data-testid="stMetric"]:hover {
+    border-color: rgba(139, 92, 246, 0.55);
+    transform: translateY(-2px);
+}
+
+[data-testid="stMetricValue"] {
+    color: #C4B5FD;
+    font-weight: 750;
+    font-size: clamp(1.1rem, 2vw, 1.8rem);
+}
+
+/* Text inputs */
+
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea {
+    border-radius: 10px;
+    color: var(--text-primary);
+}
+
+/* Forms */
+
+[data-testid="stForm"] {
+    background: rgba(17, 22, 43, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px;
+}
+
+/* Expanders */
+
+[data-testid="stExpander"] {
+    background: rgba(17, 22, 43, 0.6);
+    border-radius: 14px;
+}
+
+[data-testid="stExpander"] details {
+    border-color: var(--border);
+    border-radius: 14px;
+}
+
+/* Tabs */
+
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+}
+
+.stTabs [data-baseweb="tab"] {
+    border-radius: 10px 10px 0 0;
+    padding: 12px 18px;
+    font-weight: 600;
+}
+
+.stTabs [aria-selected="true"] {
+    color: #C4B5FD;
+    background: rgba(139, 92, 246, 0.12);
+}
+
+.stTabs [data-baseweb="tab-highlight"] {
+    background: linear-gradient(
+        90deg,
+        #22D3EE,
+        #8B5CF6
+    );
+}
+
+/* Chat interface */
+
+[data-testid="stChatMessage"] {
+    background: rgba(26, 32, 56, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+}
+
+[data-testid="stChatInput"] {
+    border-radius: 16px;
+}
+
+/* Progress indicators */
+
+.stProgress > div > div > div > div {
+    background: linear-gradient(
+        90deg,
+        #22D3EE,
+        #8B5CF6,
+        #EC4899
+    );
+}
+
+/* Dataframes and charts */
+
+[data-testid="stDataFrame"],
+[data-testid="stPlotlyChart"] {
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Alerts */
+
+[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+
+/* Custom dashboard hero */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+
+    background: linear-gradient(
+        125deg,
+        rgba(139, 92, 246, 0.24),
+        rgba(34, 211, 238, 0.07),
+        rgba(236, 72, 153, 0.12)
+    );
+
+    border: 1px solid rgba(139, 92, 246, 0.28);
+    border-radius: 24px;
+    padding: 48px;
+    margin-bottom: 28px;
+
+    box-shadow:
+        0 15px 50px rgba(0, 0, 0, 0.25);
+}
+
+.hero h1 {
+    font-size: clamp(2rem, 5vw, 4rem);
+
+    background: linear-gradient(
+        90deg,
+        #FFFFFF,
+        #C4B5FD,
+        #67E8F9
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: #CBD5E1;
+    font-size: 1.1rem;
+    line-height: 1.7;
+}
+
+/* Dashboard feature cards */
+
+.metric-card {
+    background: linear-gradient(
+        145deg,
+        #1A2038,
+        #11162B
+    );
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    min-height: 150px;
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(139, 92, 246, 0.6);
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #080B18;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3B365E;
+    border-radius: 10px;
+}
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #22D3EE;
+    outline-offset: 3px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    .block-container {
+        padding: 2rem 1rem;
+    }
+
+    .hero {
+        padding: 24px;
+    }
+
+    [data-testid="stMetric"] {
+        padding: 12px;
+    }
+
+    [data-testid="stForm"] {
+        padding: 12px;
+    }
+
+    .stTabs [data-baseweb="tab"] {
+        padding: 8px 10px;
+    }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ==========================================
+   ATLASMIND CINEMATIC DASHBOARD
+   ========================================== */
+
+.atlas-hero {
+    min-height: 430px;
+    padding: 60px 45px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    background-size: cover;
+    background-position: center;
+
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: 26px;
+
+    box-shadow:
+        0 20px 70px rgba(0, 0, 0, 0.4);
+
+    margin-bottom: 16px;
+}
+
+.atlas-eyebrow {
+    color: #67E8F9;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+.atlas-hero h1 {
+    color: #FFFFFF;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 850;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.atlas-hero h1 span {
+    background: linear-gradient(
+        90deg,
+        #C4B5FD,
+        #A78BFA,
+        #67E8F9
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.atlas-hero p {
+    color: #CBD5E1;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    max-width: 570px;
+    margin-top: 24px;
+}
+
+.atlas-hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.atlas-hero-tags span {
+    padding: 8px 14px;
+    background: rgba(139, 92, 246, 0.15);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    border-radius: 30px;
+    color: #DDD6FE;
+    font-size: 12px;
+}
+
+/* Feature cards */
+
+.atlas-feature {
+    min-height: 190px;
+    padding: 24px;
+
+    background: linear-gradient(
+        145deg,
+        #1A2038,
+        #11162B
+    );
+
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 20px;
+    margin: 10px 0;
+
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.atlas-feature:hover {
+    transform: translateY(-4px);
+    border-color: rgba(139, 92, 246, 0.6);
+
+    box-shadow:
+        0 10px 35px rgba(139, 92, 246, 0.12);
+}
+
+.atlas-feature-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.atlas-feature h3 {
+    color: #F1F5F9;
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.atlas-feature p {
+    color: #94A3B8;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Dynamic destination cards */
+
+.atlas-destination {
+    height: 320px;
+
+    background-size: cover;
+    background-position: center;
+
+    position: relative;
+    overflow: hidden;
+
+    border-radius: 20px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+
+    margin-bottom: 12px;
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.atlas-destination:hover {
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 12px 40px rgba(139, 92, 246, 0.22);
+}
+
+.atlas-destination-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 24px;
+}
+
+.atlas-destination-tag {
+    display: inline-block;
+    background: rgba(139, 92, 246, 0.35);
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    color: #EDE9FE;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.atlas-destination h2 {
+    color: #FFFFFF;
+    font-size: 30px;
+    margin: 10px 0 0;
+}
+
+.atlas-destination p {
+    color: #CBD5E1;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Footer */
+
+.atlas-footer {
+    text-align: center;
+    padding: 30px 15px;
+}
+
+.atlas-footer h3 {
+    color: #C4B5FD;
+}
+
+.atlas-footer p {
+    color: #94A3B8;
+    font-size: 13px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 768px) {
+
+    .atlas-hero {
+        min-height: 350px;
+        padding: 30px 22px;
+    }
+
+    .atlas-hero h1 {
+        font-size: 2.5rem;
+    }
+
+    .atlas-feature {
+        min-height: 160px;
+    }
+
+    .atlas-destination {
+        height: 260px;
+    }
+}
+
+/* ==========================================
+   PHASE 10.3 — PREMIUM DESTINATION EXPLORER
+   ========================================== */
+
+.discovery-hero {
+    padding: 40px 35px;
+    border-radius: 24px;
+
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(34, 211, 238, 0.15),
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            #21163D,
+            #11162B
+        );
+
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    margin-bottom: 24px;
+}
+
+.discovery-hero h1 {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+
+    background: linear-gradient(
+        90deg,
+        #FFFFFF,
+        #C4B5FD,
+        #67E8F9
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.discovery-hero p {
+    color: #94A3B8;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.discovery-photo {
+    height: 300px;
+
+    position: relative;
+    overflow: hidden;
+
+    background-size: cover;
+    background-position: center;
+
+    border-radius: 18px;
+
+    border: 1px solid rgba(148, 163, 184, 0.2);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.discovery-photo:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 12px 35px rgba(139, 92, 246, 0.2);
+}
+
+.discovery-type {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+
+    padding: 7px 14px;
+
+    background: rgba(8, 11, 24, 0.75);
+    backdrop-filter: blur(12px);
+
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    border-radius: 30px;
+
+    color: #EDE9FE;
+    font-size: 12px;
+}
+
+.discovery-photo-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 24px;
+}
+
+.discovery-photo-content h2 {
+    color: #FFFFFF;
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.discovery-photo-content p {
+    color: #CBD5E1;
+    font-size: 15px;
+    margin-top: 5px;
+}
+
+/* AI match indicator */
+
+.discovery-match {
+    padding: 16px 0;
+}
+
+.discovery-match-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    color: #CBD5E1;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.discovery-match-header strong {
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.discovery-progress {
+    height: 8px;
+
+    background: #293047;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.discovery-progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+}
+
+/* Destination highlights */
+
+.discovery-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 18px;
+}
+
+.discovery-tag {
+    display: inline-block;
+
+    padding: 7px 12px;
+
+    background: rgba(139, 92, 246, 0.12);
+
+    border: 1px solid rgba(167, 139, 250, 0.25);
+    border-radius: 30px;
+
+    color: #DDD6FE;
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+
+    .discovery-hero {
+        padding: 25px 20px;
+    }
+
+    .discovery-photo {
+        height: 230px;
+    }
+
+    .discovery-photo-content h2 {
+        font-size: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .discovery-photo,
+    .discovery-progress-fill {
+        transition: none;
+    }
+
+    .discovery-photo:hover {
+        transform: none;
+    }
+}
+
+/* ==========================================
+   ATLASMIND FINAL PREMIUM UI
+   ========================================== */
+
+.journey-hero,
+.copilot-hero {
+    padding: 45px 35px;
+    border-radius: 24px;
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    margin-bottom: 24px;
+}
+
+.journey-hero {
+    min-height: 300px;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.journey-hero h1,
+.copilot-hero h1 {
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    font-weight: 800;
+    color: #F1F5F9;
+}
+
+.journey-hero p,
+.copilot-hero p {
+    color: #CBD5E1;
+    line-height: 1.8;
+    max-width: 650px;
+}
+
+/* Itinerary timeline */
+
+.timeline-day {
+    padding: 24px;
+    margin: 16px 0;
+    border-radius: 18px;
+
+    background: linear-gradient(
+        135deg,
+        #21163D,
+        #11162B
+    );
+
+    border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.timeline-day h2 {
+    color: #F1F5F9;
+}
+
+.timeline-day p {
+    color: #94A3B8;
+}
+
+.timeline-activity {
+    padding: 12px 16px;
+    border-left: 3px solid #8B5CF6;
+}
+
+.timeline-time {
+    color: #C4B5FD;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.timeline-activity h3 {
+    color: #F1F5F9;
+    font-size: 20px;
+    margin: 8px 0;
+}
+
+.timeline-location {
+    color: #67E8F9;
+    font-size: 13px;
+}
+
+.timeline-activity p {
+    color: #CBD5E1;
+    line-height: 1.7;
+    margin: 12px 0;
+}
+
+.timeline-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.timeline-bottom span {
+    color: #C4B5FD;
+    background: rgba(139, 92, 246, 0.15);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.timeline-bottom strong {
+    color: #34D399;
+}
+
+/* Budget intelligence */
+
+.budget-health {
+    padding: 28px;
+    border-radius: 20px;
+    margin: 16px 0;
+
+    background: linear-gradient(
+        145deg,
+        #171D33,
+        #11162B
+    );
+
+    border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.budget-health-number {
+    font-size: 42px;
+    font-weight: 800;
+    color: #F1F5F9;
+}
+
+.budget-health p {
+    color: #94A3B8;
+}
+
+/* AI Copilot */
+
+.copilot-hero {
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(34, 211, 238, 0.15),
+            transparent 50%
+        ),
+        linear-gradient(
+            135deg,
+            #21163D,
+            #11162B
+        );
+}
+
+[data-testid="stChatMessage"] {
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+/* Accessibility and responsive design */
+
+@media (max-width: 768px) {
+
+    .journey-hero,
+    .copilot-hero {
+        padding: 25px 20px;
+    }
+
+    .journey-hero {
+        min-height: 230px;
+    }
+
+    .timeline-activity {
+        padding: 10px;
+    }
+
+    .budget-health {
+        padding: 20px;
+    }
+
+    .budget-health-number {
+        font-size: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .atlas-feature,
+    .atlas-destination,
+    .discovery-photo,
+    .discovery-progress-fill {
+        transition: none;
+    }
+}

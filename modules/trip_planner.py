@@ -1,0 +1,454 @@
+
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+from config.config import PUBLIC_DEMO
+from database.db_manager import (
+    save_journey,
+    update_journey
+)
+from components.analytics import render_budget_health
+from services.groq_service import generate_itinerary
+from utils.pdf_exporter import generate_itinerary_pdf
+from components.itinerary_timeline import (
+    render_itinerary_hero,
+    render_timeline
+)
+def render_trip_planner():
+
+    st.title("🧭 AI Trip Planner")
+    st.caption(
+        "Design your perfect journey with artificial intelligence."
+    )
+
+    with st.form("trip_preferences"):
+
+        destination = st.text_input(
+            "🌍 Destination",
+            value=st.session_state.get("destination", ""),
+            placeholder="e.g. Kyoto, Japan"
+        )
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            days = st.number_input(
+                "📅 Duration (days)",
+                min_value=1,
+                max_value=14,
+                value=min(
+                    14,
+                    max(1, st.session_state.get("days", 3))
+                )
+            )
+
+        with col2:
+            budget = st.number_input(
+                "💰 Total budget (INR)",
+                min_value=1000,
+                value=max(
+                    1000,
+                    st.session_state.get("budget", 30000)
+                ),
+                step=1000
+            )
+
+        with col3:
+            travelers = st.number_input(
+                "👥 Travelers",
+                min_value=1,
+                max_value=20,
+                value=st.session_state.get("travelers", 1)
+            )
+
+        interests = st.multiselect(
+            "✨ Your interests",
+            [
+                "Culture",
+                "Nature",
+                "Adventure",
+                "Local Food",
+                "Shopping",
+                "History",
+                "Photography",
+                "Nightlife",
+                "Relaxation",
+                "Hidden Gems",
+                "Wildlife",
+                "Beaches",
+                "Mountains",
+                "Architecture"
+            ],
+            default=st.session_state.get(
+                "interests",
+                ["Culture", "Nature", "Local Food"]
+            )
+        )
+        
+
+        travel_style = st.selectbox(
+            "🎒 Travel style",
+            [
+                "Budget Friendly",
+                "Balanced",
+                "Luxury",
+                "Backpacking",
+                "Adventure",
+                "Family Friendly",
+                "Romantic",
+                "Solo Travel"
+            ]
+        )
+
+        submitted = st.form_submit_button(
+            "🚀 Generate AI Itinerary",
+            use_container_width=True
+        )
+
+    if submitted:
+
+        if not destination.strip():
+            st.warning("Please enter a destination.")
+
+        else:
+            with st.spinner(
+                "AtlasMind is designing your personalized journey..."
+            ):
+                try:
+                    itinerary = generate_itinerary(
+                        destination=destination.strip(),
+                        days=days,
+                        budget=budget,
+                        travelers=travelers,
+                        interests=interests,
+                        travel_style=travel_style
+                    )
+
+                    st.session_state["itinerary"] = itinerary
+                    st.session_state["trip_budget"] = budget
+                    st.session_state["trip_travelers"] = travelers
+
+                    # Save travel preferences for AI Copilot
+                    st.session_state["destination"] = destination.strip()
+                    st.session_state["days"] = days
+                    st.session_state["budget"] = budget
+                    st.session_state["travelers"] = travelers
+                    st.session_state["interests"] = interests
+                    st.session_state["travel_style"] = travel_style
+
+                    # Clear previous itinerary modification history
+                    st.session_state.pop("active_journey_id", None)
+                    st.session_state.pop("previous_itinerary", None)
+                    st.session_state.pop("pending_itinerary", None)
+                    st.session_state.pop("revision_comparison", None)
+                    st.session_state.pop("revision_source", None)
+
+                    # Clear outdated map data
+                    st.session_state.pop("geo_locations", None)
+
+                    # Clear outdated Copilot context
+                    st.session_state.pop("copilot_messages", None)
+                    st.session_state.pop("copilot_pending_prompt", None)
+
+                    st.success("Your AI itinerary is ready!")
+
+                except Exception:
+                    st.error(
+                        "Unable to generate your itinerary. "
+                        "Please try again."
+                    )
+
+    
+    
+    if "itinerary" in st.session_state:
+
+        itinerary = st.session_state["itinerary"]
+
+        budget = st.session_state["trip_budget"]
+
+        travelers = st.session_state["trip_travelers"]
+
+        if not PUBLIC_DEMO:
+
+            journey_id = st.session_state.get(
+                "active_journey_id"
+            )
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+
+                if st.button(
+                    "💾 Save as New Journey",
+                    use_container_width=True
+                ):
+
+                    try:
+
+                        journey_id = save_journey(
+                            itinerary,
+                            budget,
+                            travelers
+                        )
+
+                        st.session_state[
+                            "active_journey_id"
+                        ] = journey_id
+
+                        st.success(
+                            "Journey saved successfully!"
+                        )
+
+                    except Exception:
+
+                        st.error("Unable to save journey.")
+
+            with col2:
+
+                if st.button(
+                    "🔄 Update Saved Journey",
+                    disabled=journey_id is None,
+                    use_container_width=True
+                ):
+
+                    try:
+
+                        update_journey(
+                            journey_id,
+                            itinerary,
+                            budget,
+                            travelers
+                        )
+
+                        st.success(
+                            "Journey updated. "
+                            "Previous version preserved!"
+                        )
+
+                    except Exception:
+
+                        st.error("Unable to update journey.")
+
+        render_itinerary(
+            itinerary,
+            budget,
+            travelers
+        )
+
+
+def render_itinerary(itinerary, budget, travelers):
+
+    st.divider()
+
+    render_itinerary_hero(itinerary)
+    st.write(itinerary.summary)
+
+    total = itinerary.total_estimated_cost
+    remaining = budget - total
+
+
+    with st.expander("📥 Export Travel Guide"):
+
+        if st.button(
+            "Prepare PDF Travel Guide",
+            key="prepare_trip_pdf"
+        ):
+
+            try:
+
+                pdf_data = generate_itinerary_pdf(
+                    itinerary,
+                    budget,
+                    travelers
+                )
+
+                st.download_button(
+                    label="📄 Download Itinerary PDF",
+                    data=pdf_data,
+                    file_name="AtlasMind_Travel_Guide.pdf",
+                    mime="application/pdf",
+                    use_container_width=True
+                )
+
+            except Exception:
+
+                st.error(
+                    "Unable to generate the PDF."
+                )
+
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Duration",
+        f"{itinerary.duration} Days"
+    )
+
+    col2.metric(
+        "Travelers",
+        travelers
+    )
+
+    col3.metric(
+        "Estimated Cost",
+        f"₹{total:,}"
+    )
+
+    col4.metric(
+        "Remaining Budget",
+        f"₹{remaining:,}"
+    )
+
+    st.progress(min(total / budget, 1.0))
+
+    if remaining >= 0:
+        st.success("Your estimated trip is within budget!")
+    else:
+        st.warning(
+            f"Estimated budget exceeded by ₹{abs(remaining):,}"
+        )
+
+    st.caption(
+        "AI-generated estimates. Actual prices, availability "
+        "and travel conditions may vary."
+    )
+
+    itinerary_tab, budget_tab, food_tab, tips_tab = st.tabs(
+        [
+            "📅 Itinerary",
+            "📊 Budget Analytics",
+            "🍜 Local Food",
+            "💡 Travel Tips"
+        ]
+    )
+
+    with itinerary_tab:
+
+        render_timeline(itinerary)
+
+    with budget_tab:
+
+        render_budget_health(
+            total=itinerary.total_estimated_cost,
+            budget=budget,
+            travelers=travelers,
+            days=itinerary.duration
+        )
+
+        render_budget_chart(itinerary)
+
+        st.subheader("Budget exclusions")
+
+        for exclusion in itinerary.budget_exclusions:
+            st.write(f"• {exclusion}")
+
+    with food_tab:
+
+        st.subheader("🍜 Must-try local cuisine")
+
+        for food in itinerary.local_food:
+            st.info(food)
+
+    with tips_tab:
+
+        st.subheader("💡 Smart travel recommendations")
+
+        for tip in itinerary.travel_tips:
+            st.write(f"• {tip}")
+
+
+def render_budget_chart(itinerary):
+
+    expenses = {
+        "Accommodation": itinerary.accommodation_cost,
+        "Miscellaneous": itinerary.miscellaneous_cost
+    }
+
+    for day in itinerary.days:
+        for activity in day.activities:
+
+            category = activity.category.title()
+
+            expenses[category] = (
+                expenses.get(category, 0)
+                + activity.estimated_cost
+            )
+
+    df = pd.DataFrame(
+        {
+            "Category": list(expenses.keys()),
+            "Cost": list(expenses.values())
+        }
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig = px.pie(
+            df,
+            names="Category",
+            values="Cost",
+            hole=0.55,
+            title="Expense Distribution",
+            color_discrete_sequence=[
+                "#22d3ee",
+                "#8b5cf6",
+                "#ec4899",
+                "#34d399",
+                "#60a5fa",
+                "#f59e0b",
+                "#818cf8"
+            ]
+        )
+
+        fig.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)"
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    with col2:
+
+        daily_df = pd.DataFrame(
+            {
+                "Day": [
+                    f"Day {day.day}"
+                    for day in itinerary.days
+                ],
+                "Cost": [
+                    day.total_cost
+                    for day in itinerary.days
+                ]
+            }
+        )
+
+        fig = px.bar(
+            daily_df,
+            x="Day",
+            y="Cost",
+            title="Daily Estimated Expenses",
+            color_discrete_sequence=["#8b5cf6"]
+        )
+
+        fig.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)"
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    st.dataframe(
+        df,
+        use_container_width=True,
+        hide_index=True
+    )
